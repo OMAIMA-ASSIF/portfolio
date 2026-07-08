@@ -35,7 +35,7 @@ import { ThemeService } from '../../services/theme.service';
 
               <ng-template #identityText>
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-orange-500">
-                  Omaima, 21 years old,
+                  Omaima, 22 years old,
                 </span>
                 from Casablanca.
                 <span class="opacity-80">ENSET Mohammedia Engineering Degree in Software and Distributed Computing Systems (Year 2)</span>
