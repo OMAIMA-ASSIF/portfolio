@@ -186,6 +186,13 @@ export class ProjectsComponent {
 
   projects = [
     {
+      title: 'ThermoSim',
+      folderName: 'ThermoSim',
+      images: ['1.PNG', '2.PNG', '3.PNG', '4.PNG', '5.PNG', '6.PNG', '7.PNG', '8.PNG', '9.PNG'],
+      description: 'ThermoSim is an dynamic simulation platform,...',
+      technologies: ['Nextjs', 'Expressjs', 'FastApi', 'Mongodb', 'Machine Learning', 'Computer vision', 'Reactjs', 'Tailwind', 'Celery', 'Redis']
+    },
+    {
       title: 'FinPulse',
       folderName: 'FinPulse',
       images: ['11.png','15.png','1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', '10.png','12.png', '13.png', '14.png',  '16.png'],

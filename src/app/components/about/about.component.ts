@@ -38,7 +38,7 @@ import { ThemeService } from '../../services/theme.service';
                   Omaima, 22 years old,
                 </span>
                 from Casablanca.
-                <span class="opacity-80">ENSET Mohammedia Engineering Degree in Software and Distributed Computing Systems (Year 2)</span>
+                <span class="opacity-80">ENSET Mohammedia Engineering Degree in Software and Distributed Computing Systems (last year) , passionate about problem solving</span>
               </ng-template>
             </h3>
 
