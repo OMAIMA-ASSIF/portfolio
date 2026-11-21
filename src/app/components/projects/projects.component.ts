@@ -186,6 +186,13 @@ export class ProjectsComponent {
 
   projects = [
     {
+      title: 'ASRTOMATCH',
+      folderName: 'AstroMatch',
+      images: ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png'],
+      description: 'During the nasa space app challenge we had the opportunity to work on our project ASTROMATCH - Identify Earth Locations that Analog the Permanent Moon Base Locations and Mars',
+      technologies: ['React.js', 'Python', 'MachineLearning']
+    },
+    {
       title: 'ThermoSim',
       folderName: 'ThermoSim',
       images: ['1.PNG', '2.PNG', '3.PNG', '4.PNG', '5.PNG', '6.PNG', '7.PNG', '8.PNG', '9.PNG'],
