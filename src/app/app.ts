@@ -1,15 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { NavbarComponent } from './components/navbar/navbar.component';
 import { HomeComponent } from './components/home/home.component';
 import { AboutComponent } from './components/about/about.component';
 import { SkillsComponent } from './components/skills/skills.component';
 import { ProjectsComponent } from './components/projects/projects.component';
-import { CertificationsComponent } from './components/certifications/certifications.component';
+import { ParticipationComponent } from './components/participation/participation.component';
+import { CommunityComponent } from './components/community/community.component';
 import { ExperienceComponent } from './components/experience/experience.component';
+import { CertificationsComponent } from './components/certifications/certifications.component';
 import { ContactComponent } from './components/contact/contact.component';
-import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
+import { LightboxComponent } from './components/shared/lightbox/lightbox.component';
+import { SectionHeadingComponent } from './components/shared/section-heading/section-heading.component';
 import { ThemeService } from './services/theme.service';
 
 @Component({
@@ -17,122 +20,102 @@ import { ThemeService } from './services/theme.service';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     NavbarComponent,
     HomeComponent,
     AboutComponent,
     SkillsComponent,
     ProjectsComponent,
-    CertificationsComponent,
+    ParticipationComponent,
+    CommunityComponent,
     ExperienceComponent,
+    CertificationsComponent,
     ContactComponent,
-    FooterComponent
+    FooterComponent,
+    LightboxComponent,
+    SectionHeadingComponent,
   ],
   template: `
     <app-navbar [activeSection]="activeSection"></app-navbar>
 
-    <main class="main-content min-h-screen w-full">
-
-      <!--background glows-->
-      <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-pink-600/20 rounded-full blur-[100px] animate-pulse"></div>
-        <div class="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] bg-purple-600/20 rounded-full blur-[100px] animate-pulse" style="animation-delay: 3s;"></div>
+    <main class="relative">
+      <!-- Original background effect: pulsing pink/purple glows + fading grid -->
+      <div class="site-backdrop" aria-hidden="true">
+        <div class="site-glow site-glow--pink"></div>
+        <div class="site-glow site-glow--purple"></div>
+        <div class="site-grid"></div>
       </div>
 
-      <!--the scars-->
-      <div class="absolute inset-0 opacity-[0.15] animate-in fade-in duration-1000 pointer-events-none"
-          style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
-                  background-size: 50px 50px;
-                  mask-image: linear-gradient(to bottom, white 0%, transparent 800px);
-                  -webkit-mask-image: linear-gradient(to bottom, white 0%, transparent 800px);">
-      </div>
+      <app-home></app-home>
+      <app-about></app-about>
+      <app-skills></app-skills>
+      <app-projects></app-projects>
 
-      <section id="home" class="section">
-        <app-home></app-home>
+      <section id="community" class="section-pad section-divider">
+        <div class="container-shell">
+          <app-section-heading
+            before="COMM"
+            highlight="UN"
+            after="ITY"
+            subtitle="Learning in public, building"
+            subtitleAccent="together"
+            lead="Hackathons sharpen how I solve problems under constraints; tech communities are where I share what I learn and help events happen."
+          />
+
+          <app-participation></app-participation>
+          <app-community></app-community>
+        </div>
       </section>
 
-      <section id="about" class="section ">
-        <app-about></app-about>
-      </section>
-
-      <section id="skills" class="section">
-        <app-skills></app-skills>
-      </section>
-
-      <section id="projects" class="section">
-        <app-projects></app-projects>
-      </section>
-
-      <section id="certifications" class="section">
-        <app-certifications></app-certifications>
-      </section>
-
-      <section id="experience" class="section">
-        <app-experience></app-experience>
-      </section>
-
-      <section id="contact" class="section">
-        <app-contact></app-contact>
-      </section>
+      <app-experience></app-experience>
+      <app-certifications></app-certifications>
+      <app-contact></app-contact>
     </main>
 
     <app-footer></app-footer>
+    <app-lightbox></app-lightbox>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .main-content {
-      position: relative;
-      width: 100%;
-      background: transparent;
-    }
-
-    .section {
-      scroll-margin-top: 80px;
-      animation: fadeInUp 0.8s ease-out;
-      width: 100%;
-      background: transparent;
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(40px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-  `]
 })
-export class App implements OnInit {
+export class App implements AfterViewInit, OnDestroy {
+  private readonly themeService = inject(ThemeService);
+
   activeSection = 'home';
 
-  constructor(private themeService: ThemeService) {}
+  private readonly sectionIds = [
+    'home',
+    'about',
+    'skills',
+    'projects',
+    'community',
+    'experience',
+    'certifications',
+    'contact',
+  ];
 
-  ngOnInit(): void {
-    this.setupScrollSpying();
+  private readonly onScroll = (): void => this.updateActiveSection();
+
+  ngAfterViewInit(): void {
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    window.addEventListener('resize', this.onScroll, { passive: true });
+    this.updateActiveSection();
+    setTimeout(this.onScroll, 150);
   }
 
-  private setupScrollSpying(): void {
-    window.addEventListener('scroll', () => {
-      const sections = ['home', 'about', 'skills', 'projects', 'certifications', 'experience', 'contact'];
+  ngOnDestroy(): void {
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onScroll);
+  }
 
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom > 150) {
-            this.activeSection = section;
-            break;
-          }
-        }
+  private updateActiveSection(): void {
+    const marker = 160;
+    let current = this.sectionIds[0];
+
+    for (const id of this.sectionIds) {
+      const element = document.getElementById(id);
+      if (element && element.getBoundingClientRect().top <= marker) {
+        current = id;
       }
-    });
+    }
+
+    this.activeSection = current;
   }
 }

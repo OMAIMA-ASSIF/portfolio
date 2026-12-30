@@ -1,263 +1,479 @@
-import { Component, inject, HostListener } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  Injector,
+  ViewChild,
+  afterNextRender,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ThemeService } from '../../services/theme.service';
+import { Project, featuredProjects, otherProjects } from '../../data/projects.data';
+import { SectionHeadingComponent } from '../shared/section-heading/section-heading.component';
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SectionHeadingComponent],
   template: `
-    <section id="projects" class="min-h-screen flex flex-col items-center py-24 relative overflow-hidden bg-transparent">
-      <div class='h-90'></div>
+    <section id="projects" class="section-pad section-divider">
+      <div class="container-shell">
+        <app-section-heading
+          before="W"
+          highlight="OR"
+          after="K"
+          subtitle="Systems built to"
+          subtitleAccent="hold up"
+          lead="Three case studies anchor the work below: agentic AI in banking, a REST / gRPC / Kafka patient platform and Rihla, a multilingual AI tour guide built by a five-person team. Open a case study for the architecture and trade-offs."
+        />
 
-      <div class="container mx-auto px-6 relative z-10">
-        <!-- Header -->
-        <div class="text-center mb-40 relative group">
-          <div class="absolute -top-12 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[1em] uppercase opacity-50"
-            [ngClass]="(isDarkMode$ | async) ? 'text-blue-400' : 'text-blue-700'">
-            Work_Archive
-          </div>
+        <div class="space-y-5">
+          @for (project of featured; track project.id; let i = $index) {
+            <article class="surface-card lift-card overflow-hidden">
+              <div class="grid lg:grid-cols-12">
+                <div class="lg:col-span-6" [ngClass]="i % 2 === 1 ? 'lg:order-2' : ''">
+                  <button
+                    type="button"
+                    class="group relative block h-full w-full cursor-zoom-in border-b border-[var(--border)] bg-[var(--bg-inset)] p-4 text-left lg:border-b-0 sm:p-6"
+                    [ngClass]="i % 2 === 1 ? 'lg:border-l' : 'lg:border-r'"
+                    [attr.aria-label]="'Open case study: ' + project.title"
+                    (click)="openProject(project)"
+                  >
+                    <span class="media-frame media-frame--contain aspect-[16/10] w-full !rounded-[18px] p-2 sm:p-3" [style.background]="project.id === 'ebank' ? '#06101d' : 'var(--bg-inset)'">
+                      <img
+                        [src]="project.cover"
+                        [alt]="project.coverAlt"
+                        width="1344"
+                        height="756"
+                        loading="lazy"
+                        decoding="async"
+                        class="transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                      />
+                    </span>
 
-          <h2 class="text-6xl md:text-9xl font-black mb-8 tracking-tighter uppercase"
-              [ngClass]="(isDarkMode$ | async) ? 'text-white' : 'text-slate-900'">
-            SELECTED <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 animate-gradient-x">WORKS</span>
-          </h2>
-
-          <div class="flex items-center justify-center gap-6 opacity-40">
-            <div class="h-[1px] w-16 bg-gradient-to-r from-transparent to-blue-500"></div>
-            <span class="font-mono text-[9px] uppercase tracking-[0.6em]"
-                  [ngClass]="(isDarkMode$ | async) ? 'text-blue-200' : 'text-slate-500'">
-              Interactive_Explorer_Active
-            </span>
-            <div class="h-[1px] w-16 bg-gradient-to-l from-transparent to-blue-500"></div>
-          </div>
-        </div>
-      <div class='h-10'></div>
-
-        <!-- Immersive List (No Categories) -->
-        <div class="w-full max-w-7xl mx-auto flex flex-col border-t border-white/10" (mousemove)="updateMousePosition($event)">
-          @for (project of projects; track project.title; let i = $index) {
-            <div class="group relative py-8 px-6 border-b border-white/10 cursor-pointer overflow-hidden transition-all duration-500"
-                 (mouseenter)="hoveredIndex = i"
-                 (mouseleave)="hoveredIndex = null"
-                 (click)="openLightbox(i)">
-
-              <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-12">
-                <div class="flex items-center gap-16">
-                  <span class="font-mono text-xs opacity-20 group-hover:opacity-100 group-hover:text-blue-500 transition-all duration-300">0{{ i + 1 }}</span>
-                  <h3 class="text-4xl md:text-8xl font-black uppercase tracking-tighter transition-all duration-500 group-hover:translate-x-8"
-                      [ngClass]="(isDarkMode$ | async) ? 'text-white' : 'text-slate-900'">
-                    {{ project.title }}
-                  </h3>
+                    <span class="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text)] shadow-sm sm:right-8 sm:top-8">
+                      Case study
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                    </span>
+                  </button>
                 </div>
 
-                <div class="flex flex-col md:items-end gap-6 max-w-lg transition-all duration-500 opacity-100 md:opacity-0 group-hover:opacity-100 translate-y-0 md:translate-y-4 group-hover:translate-y-0">
-                  <p class="text-[13px] md:text-right font-medium leading-relaxed"
-                     [ngClass]="(isDarkMode$ | async) ? 'text-slate-400' : 'text-slate-600'">
-                    {{ project.description }}
+                <div class="flex flex-col p-6 sm:p-8 lg:col-span-6 lg:p-9" [ngClass]="i % 2 === 1 ? 'lg:order-1' : ''">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="badge badge--accent"><span class="status-dot" aria-hidden="true"></span>Featured case study</span>
+                    <span class="meta-mono">{{ project.category }}</span>
+                  </div>
+
+                  <h3 class="font-display mt-4 text-[1.9rem] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--text)] sm:text-[2.25rem]">
+                    {{ project.title }}
+                  </h3>
+
+                  <p class="mt-4 text-[0.97rem] leading-[1.75] text-[var(--text-muted)]">
+                    {{ project.summary }}
                   </p>
-                  <div class="flex flex-wrap md:justify-end gap-3">
-                    @for (tech of project.technologies; track tech) {
-                      <span class="text-[9px] font-mono font-bold uppercase tracking-widest px-4 py-1.5 border border-white/10 rounded-sm bg-white/5 group-hover:border-blue-500/30">
-                        {{ tech }}
-                      </span>
+
+                  <ul class="mt-5 space-y-2.5">
+                    @for (highlight of project.highlights; track highlight) {
+                      <li class="flex gap-2.5 text-[0.875rem] leading-relaxed text-[var(--text-muted)]">
+                        <svg class="mt-[3px] shrink-0 text-[var(--accent)]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="m8.5 12 2.4 2.4 4.6-4.8" />
+                        </svg>
+                        <span>{{ highlight }}</span>
+                      </li>
+                    }
+                  </ul>
+
+                  <div class="mt-6 flex flex-wrap gap-2">
+                    @for (tech of project.technologies | slice: 0:6; track tech) {
+                      <span class="chip">{{ tech }}</span>
+                    }
+                    @if (project.technologies.length > 6) {
+                      <span class="chip">+{{ project.technologies.length - 6 }} more</span>
+                    }
+                  </div>
+
+                  <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
+                    <button type="button" class="btn btn--primary" (click)="openProject(project)">
+                      Read case study
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                    @if (project.repoUrl) {
+                      <a
+                        [href]="project.repoUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn--ghost"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                          <path d="M9 18c-4.51 2-5-2-7-2" />
+                        </svg>
+                        GitHub
+                      </a>
                     }
                   </div>
                 </div>
               </div>
+            </article>
+          }
+        </div>
 
-              <!-- Floating Preview (Sharper corners, better fit) -->
-              <div class="fixed pointer-events-none z-[100] w-[600px] h-[300px] rounded-lg overflow-hidden border border-white/20 shadow-[0_0_50px_rgba(0,0,0,0.5)] bg-slate-950 transition-all duration-500 opacity-0 group-hover:opacity-100 scale-95 group-hover:scale-100 hidden lg:block"
-                   [style.left.px]="mouseX + 40"
-                   [style.top.px]="mouseY - 150">
-                <img [src]="'assets/projects/' + project.folderName + '/' + project.images[0]" class="w-full h-full object-contain">
+        <div class="mt-16 flex flex-col gap-4 sm:mt-20 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="eyebrow">More work</p>
+            <h3 class="font-display mt-3 text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[var(--text)] sm:text-[2rem]">
+              Products across the stack
+            </h3>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+            Ten more builds spanning fintech, education, industrial AI, healthcare, social impact and enterprise
+            portals.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          @for (project of others; track project.id) {
+            <article class="surface-card lift-card flex flex-col overflow-hidden">
+              <button
+                type="button"
+                class="media-button media-frame media-frame--cover aspect-[16/10] w-full cursor-zoom-in !rounded-none !border-0"
+                [attr.aria-label]="'View details: ' + project.title"
+                (click)="openProject(project)"
+              >
+                <img
+                  [src]="project.cover"
+                  [alt]="project.coverAlt"
+                  width="1280"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+
+              <div class="flex flex-1 flex-col p-5 sm:p-6">
+                <span class="meta-mono">{{ project.category }}</span>
+                <h4 class="font-display mt-2 text-[1.3rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text)]">
+                  {{ project.title }}
+                </h4>
+                <p class="mt-2.5 text-[0.875rem] leading-[1.7] text-[var(--text-muted)]">
+                  {{ project.summary }}
+                </p>
+
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  @for (tech of project.technologies | slice: 0:3; track tech) {
+                    <span class="chip !px-2.5 !text-[10px]">{{ tech }}</span>
+                  }
+                  @if (project.technologies.length > 3) {
+                    <span class="chip !px-2.5 !text-[10px]">+{{ project.technologies.length - 3 }}</span>
+                  }
+                </div>
+
+                <div class="mt-auto pt-5">
+                  <div class="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                    <button type="button" class="link-underline !text-[0.82rem]" (click)="openProject(project)">
+                      View details
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                    @if (project.repoUrl) {
+                      <a
+                        [href]="project.repoUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 text-[0.78rem] font-medium text-[var(--text-subtle)] transition-colors hover:text-[var(--text)]"
+                        [attr.aria-label]="project.title + ' on GitHub'"
+                      >
+                        GitHub
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                      </a>
+                    }
+                  </div>
+                </div>
               </div>
-            </div>
+            </article>
           }
         </div>
       </div>
 
-      <!-- Detail Modal (Sharper corners, gallery view) -->
-      @if (selectedProjectIndex !== null) {
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-fadeIn"
-             (click)="closeLightbox()">
-          <div class="absolute inset-0 bg-slate-950/98 backdrop-blur-2xl"></div>
-
-          <div class="relative w-full max-w-[90vw] h-[90vh] bg-slate-900 border border-white/10 rounded-xl overflow-hidden flex flex-col md:flex-row"
-               (click)="$event.stopPropagation()">
-
-            <!-- Left Side: Full Gallery -->
-            <div class="w-full md:w-2/3 h-full bg-black overflow-y-auto p-12 custom-scrollbar">
-              <div class="flex flex-col gap-8">
-                @for (img of projects[selectedProjectIndex].images; track img) {
-                  <div class="relative w-full border border-white/5 rounded-lg overflow-hidden group/img">
-                    <img [src]="'assets/projects/' + projects[selectedProjectIndex].folderName + '/' + img"
-                         class="w-full object-contain bg-slate-900">
-                    <div class="absolute inset-0 bg-blue-500/5 opacity-0 group-hover/img:opacity-100 transition-opacity pointer-events-none"></div>
-                  </div>
+      @if (selectedProject(); as project) {
+        <div class="modal-backdrop" role="presentation" (click)="closeProject()">
+          <div
+            class="modal-panel"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="project.title + ' — project details'"
+            (click)="$event.stopPropagation()"
+            (keydown)="onModalKeydown($event)"
+          >
+            <div class="modal-header">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="badge badge--accent shrink-0">
+                  {{ project.featured ? 'Case study' : project.category }}
+                </span>
+                @if (project.featured) {
+                  <span class="meta-mono truncate">{{ project.category }}</span>
                 }
               </div>
+              <button
+                #modalClose
+                type="button"
+                class="icon-button !h-9 !w-9 shrink-0"
+                aria-label="Close project details"
+                (click)="closeProject()"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
             </div>
 
-            <!-- Right Side: Info Panel (Sharper) -->
-            <div class="w-full md:w-1/3 p-12 md:p-16 flex flex-col h-full bg-slate-900 border-l border-white/10">
-              <div class="flex justify-between items-start mb-16">
-                <span class="text-blue-500 font-mono text-xs tracking-[0.4em] uppercase">Project_Specs</span>
-                <button (click)="closeLightbox()" class="text-white/20 hover:text-white transition-all hover:rotate-90">
-                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2"/></svg>
-                </button>
+            <div class="p-6 sm:p-8 lg:p-10">
+              <div class="max-w-3xl">
+                <h2 class="font-display text-[2rem] font-bold leading-[1.03] tracking-[-0.035em] text-[var(--text)] sm:text-[2.7rem]">
+                  {{ project.title }}
+                </h2>
+                <p class="mt-4 text-[1rem] leading-[1.8] text-[var(--text-muted)]">
+                  {{ project.description }}
+                </p>
               </div>
 
-              <h3 class="text-5xl md:text-7xl font-black italic uppercase tracking-tighter text-white mb-10 leading-tight">
-                {{ projects[selectedProjectIndex].title }}
-              </h3>
+              @if (project.caseStudy; as study) {
+                <figure class="mt-8">
+                  <div
+                    class="media-frame media-frame--contain !rounded-[20px] p-3 sm:p-5"
+                    [style.background]="project.id === 'ebank' ? '#06101d' : 'var(--bg-inset)'"
+                  >
+                    <img
+                      [src]="project.images[0].src"
+                      [alt]="project.images[0].alt"
+                      class="max-h-[460px] w-full object-contain"
+                    />
+                  </div>
+                  <figcaption class="mt-2.5 text-xs text-[var(--text-subtle)]">
+                    System architecture — {{ project.title }}
+                  </figcaption>
+                </figure>
 
-              <p class="text-slate-400 text-sm leading-relaxed mb-12 font-medium">
-                {{ projects[selectedProjectIndex].description }}
-              </p>
+                @if (project.images.length > 1) {
+                  <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @for (image of project.images | slice: 1; track image.src) {
+                      <figure class="media-frame media-frame--cover aspect-[2/1] bg-[var(--bg-inset)]">
+                        <img
+                          [src]="image.src"
+                          [alt]="image.alt"
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-cover"
+                        />
+                      </figure>
+                    }
+                  </div>
+                }
 
-              <div class="space-y-8 mb-16">
-                <h4 class="text-white font-mono text-[10px] uppercase tracking-[0.5em] opacity-30">Stack_Report</h4>
-                <div class="flex flex-wrap gap-2">
-                  @for (tech of projects[selectedProjectIndex].technologies; track tech) {
-                    <span class="px-5 py-2 rounded-md bg-white/5 border border-white/10 text-white text-[11px] font-mono tracking-wider">
-                      {{ tech }}
-                    </span>
+                <div class="mt-9 grid gap-8 border-t border-[var(--border)] pt-8 lg:grid-cols-2">
+                  <section>
+                    <p class="eyebrow eyebrow--plain">The problem</p>
+                    <p class="mt-3 text-[0.95rem] leading-[1.8] text-[var(--text-muted)]">{{ study.problem }}</p>
+                  </section>
+                  <section>
+                    <p class="eyebrow eyebrow--plain">The solution</p>
+                    <p class="mt-3 text-[0.95rem] leading-[1.8] text-[var(--text-muted)]">{{ study.solution }}</p>
+                  </section>
+                </div>
+
+                <div class="mt-10 border-t border-[var(--border)] pt-8">
+                  <p class="eyebrow eyebrow--plain">Architecture in motion</p>
+                  <ol class="mt-5 space-y-4">
+                    @for (point of study.architecturePoints; track point; let j = $index) {
+                      <li class="flex gap-4">
+                        <span class="w-5 shrink-0 pt-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                          {{ (j + 1).toString().padStart(2, '0') }}
+                        </span>
+                        <p class="text-[0.9rem] leading-[1.75] text-[var(--text-muted)]">{{ point }}</p>
+                      </li>
+                    }
+                  </ol>
+                </div>
+
+                <div class="mt-10 border-t border-[var(--border)] pt-8">
+                  <p class="eyebrow eyebrow--plain">Technical decisions</p>
+                  <div class="mt-5 grid gap-4 md:grid-cols-2">
+                    @for (decision of study.decisions; track decision.title) {
+                      <div class="surface-card surface-card--flat p-5">
+                        <h3 class="text-[0.95rem] font-semibold leading-snug text-[var(--text)]">
+                          {{ decision.title }}
+                        </h3>
+                        <p class="mt-2 text-[0.875rem] leading-[1.7] text-[var(--text-muted)]">
+                          {{ decision.body }}
+                        </p>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="mt-10 grid gap-5 lg:grid-cols-2">
+                  <div class="rounded-[20px] border border-[var(--border)] bg-[var(--bg-inset)] p-5 sm:p-6">
+                    <p class="eyebrow eyebrow--plain">Current scope</p>
+                    <p class="mt-3 text-[0.875rem] leading-[1.75] text-[var(--text-muted)]">
+                      {{ study.currentScope }}
+                    </p>
+                  </div>
+                  <div class="rounded-[20px] border border-[var(--border)] bg-[var(--bg-inset)] p-5 sm:p-6">
+                    <p class="eyebrow eyebrow--plain">Next steps</p>
+                    <ul class="mt-3 space-y-2.5">
+                      @for (next of study.nextSteps; track next) {
+                        <li class="flex gap-2.5 text-[0.875rem] leading-relaxed text-[var(--text-muted)]">
+                          <span class="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                          <span>{{ next }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              } @else {
+                <div class="mt-8 grid gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+                  @for (image of project.images; track image.src; let first = $first) {
+                    <figure
+                      class="media-frame media-frame--cover aspect-[16/10] overflow-hidden bg-[var(--bg-inset)]"
+                      [ngClass]="first && project.images.length > 1 ? 'sm:col-span-2' : ''"
+                    >
+                      <img
+                        [src]="image.src"
+                        [alt]="image.alt"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover"
+                      />
+                    </figure>
                   }
+                </div>
+
+                @if (project.highlights.length) {
+                  <div class="mt-9 border-t border-[var(--border)] pt-8">
+                    <p class="eyebrow eyebrow--plain">Highlights</p>
+                    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                      @for (highlight of project.highlights; track highlight) {
+                        <li class="flex gap-2.5 text-[0.9rem] leading-relaxed text-[var(--text-muted)]">
+                          <svg class="mt-[3px] shrink-0 text-[var(--accent)]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="m8.5 12 2.4 2.4 4.6-4.8" />
+                          </svg>
+                          <span>{{ highlight }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              }
+
+              <div class="mt-10 border-t border-[var(--border)] pt-7">
+                <p class="eyebrow eyebrow--plain">Stack</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  @for (tech of project.technologies; track tech) {
+                    <span class="chip">{{ tech }}</span>
+                  }
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center gap-3">
+                  @if (project.repoUrl) {
+                    <a
+                      [href]="project.repoUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn--primary btn--sm"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                        <path d="M9 18c-4.51 2-5-2-7-2" />
+                      </svg>
+                      View source on GitHub
+                    </a>
+                  }
+                  @if (project.featured) {
+                    <a href="#contact" class="btn btn--ghost btn--sm" (click)="closeAndScroll($event, 'contact')">
+                      Discuss this work
+                    </a>
+                  }
+                  <button type="button" class="btn btn--ghost btn--sm" (click)="closeProject()">Close</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
       }
-      <div class='h-90'></div>
     </section>
   `,
-  styles: [`
-    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.2); border-radius: 2px; }
-
-    @keyframes gradient-x {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    .animate-gradient-x {
-      background-size: 200% 200%;
-      animation: gradient-x 5s ease infinite;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(1.02); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .animate-fadeIn { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  `]
 })
 export class ProjectsComponent {
-  private themeService = inject(ThemeService);
-  isDarkMode$ = this.themeService.darkMode$;
+  readonly featured = featuredProjects;
+  readonly others = otherProjects;
 
-  selectedProjectIndex: number | null = null;
-  hoveredIndex: number | null = null;
+  readonly selectedProject = signal<Project | null>(null);
 
-  mouseX = 0;
-  mouseY = 0;
+  @ViewChild('modalClose') private modalClose?: ElementRef<HTMLButtonElement>;
 
-  @HostListener('document:mousemove', ['$event'])
-  updateMousePosition(event: MouseEvent) {
-    this.mouseX = event.clientX;
-    this.mouseY = event.clientY;
+  private readonly injector = inject(Injector);
+  private lastFocused: HTMLElement | null = null;
+  private previousOverflow = '';
+
+  openProject(project: Project): void {
+    this.lastFocused = document.activeElement as HTMLElement | null;
+    this.previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    this.selectedProject.set(project);
+    afterNextRender(() => this.modalClose?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  closeProject(restoreFocus = true): void {
+    if (this.selectedProject() === null) {
+      return;
+    }
+    this.selectedProject.set(null);
+    document.body.style.overflow = this.previousOverflow;
+
+    if (restoreFocus) {
+      this.lastFocused?.focus();
+    }
+    this.lastFocused = null;
+  }
+
+  closeAndScroll(event: Event, sectionId: string): void {
+    event.preventDefault();
+    this.closeProject(false);
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   }
 
   @HostListener('document:keydown.escape')
-  onEscape() {
-    this.closeLightbox();
+  onEscape(): void {
+    this.closeProject();
   }
 
-  openLightbox(projectIndex: number) {
-    this.selectedProjectIndex = projectIndex;
-    document.body.style.overflow = 'hidden';
-  }
-
-  closeLightbox() {
-    this.selectedProjectIndex = null;
-    document.body.style.overflow = '';
-  }
-
-  projects = [
-    {
-      title: 'ASRTOMATCH',
-      folderName: 'AstroMatch',
-      images: ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png'],
-      description: 'During the nasa space app challenge we had the opportunity to work on our project ASTROMATCH - Identify Earth Locations that Analog the Permanent Moon Base Locations and Mars',
-      technologies: ['React.js', 'Python', 'MachineLearning']
-    },
-    {
-      title: 'ThermoSim',
-      folderName: 'ThermoSim',
-      images: ['1.PNG', '2.PNG', '3.PNG', '4.PNG', '5.PNG', '6.PNG', '7.PNG', '8.PNG', '9.PNG'],
-      description: 'ThermoSim is an dynamic simulation platform,...',
-      technologies: ['Nextjs', 'Expressjs', 'FastApi', 'Mongodb', 'Machine Learning', 'Computer vision', 'Reactjs', 'Tailwind', 'Celery', 'Redis']
-    },
-    {
-      title: 'FinPulse',
-      folderName: 'FinPulse',
-      images: ['11.png','15.png','1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', '10.png','12.png', '13.png', '14.png',  '16.png'],
-      description: '**FinPulse** is an AI-powered investment platform that analyzes financial reports, news, and market data to evaluate company performance and credibility. It helps users generate investment insights, validate strategies, and detect risks through its Negative Consistency Index (NCI). Real-time alerts, sentiment tracking, and watchlists keep investors informed of important market changes.',
-      technologies: ['SpringBoot', 'Python', 'Redis', 'Docker', 'PostgreSQL/Pgvector', 'Angularjs', 'CSS', 'Mistral','RAG', 'DeepLearning']
-    },
-    {
-      title: 'KritW9rit',
-      folderName: 'KritW9rit',
-      images: ['1.PNG', '2.PNG', '4.PNG', '5.PNG',
-        'admin/1.PNG','student/3.PNG', 'student/10.PNG', 'student/13.PNG', 'student/14.PNG', 'student/17.PNG', 'student/18.PNG', 'student/19.PNG', 'student/20.PNG',
-         'student/24.PNG','student/27.PNG','owner/1.PNG', 'owner/2.PNG', 'owner/3.PNG', 'owner/4.PNG', 'owner/5.PNG',
-        'student/31.PNG', 'student/35.PNG'
-      ],
-      description: 'End-to-end development of a comprehensive Moroccan student platform, built from scratch. Architected the entire system, selected the technical stack, and implemented core features including instant messaging, security, and scaling infrastructure.',
-      technologies: ['Node.js', 'Express', 'Angular', 'MongoDB', 'JWT', 'Socket.io']
-    },
-    {
-      title : 'MediSafe',
-      folderName : 'MediSafe',
-      images : ['1.jpeg', '2.jpeg'],
-      description : 'A mobile application designed to help users manage their medications effectively. It provides features such as medication reminders and notifications, dosage tracking, and a comprehensive medication database to ensure users never miss a dose and can easily access information about their prescriptions.',
-      technologies : ['Java', 'XML', 'FireBase', 'SQLite']
-    },
-    {
-      title: 'Enerassist',
-      folderName: 'Enerassist',
-      images: ['1.PNG', '2.PNG', '3.PNG', '4.PNG', '5.PNG', '6.PNG', '7.PNG'],
-      description: 'Industrial troubleshooting chatbot using RAG architecture. Provides technical solutions from documentation and automatically generates Jira tickets.',
-      technologies: ['Qdrant', 'RAG', 'Langchain', 'FastAPI', 'Mistral AI', 'React', 'MCP Server', 'MongoDB', 'Expressjs']
-    },
-    {
-      title: 'BenevolHub',
-      folderName: 'BenevolHub',
-      images: ['1.jpg', '2.png', '3.png', '4.jpg'],
-      description: 'Centralized volunteer management portal. Features real-time notifications, social engagement systems, and an admin moderation suite.',
-      technologies: ['PHP', 'Javascript', 'AJAX', 'MySQL', 'TailwindCSS']
-    },
-    {
-      title: 'Client Portal',
-      folderName: 'ClientPortal',
-      images: ['t1.PNG','t1.PNG','t3.PNG','admin1.PNG', 't5.PNG'],
-      description: 'Enterprise bridge for SUEZ Morocco, providing clients autonomous access to Dynamics 365 ERP data via secure middleware API.',
-      technologies: ['D365', 'PostgreSQL', 'React.js', 'Node.js', 'OData', 'TailwindCSS']
-    },
-    {
-      title: 'Hotel Predict AI',
-      folderName: 'HotelPredictAI',
-      images: ['1.jpg', '2.jpg'],
-      description: 'Machine learning application predicting booking cancellations to help hotel management optimize occupancy rates.',
-      technologies: ['Python', 'Scikit-Learn', 'Flask', 'Machine Learning']
-    },
-    {
-      title: 'SmartGlow',
-      folderName: 'SmartGlow',
-      images: ['1.PNG', '2.PNG', '3.PNG', '4.PNG', '5.PNG', '6.PNG', '7.PNG'],
-      description: 'an intelligent skincare ecosystem that uses generative AI to provide hyper-personalized beauty routines. By combining selfie-based skin diagnostics with real-time environmental data like pollution and UV levels, the platform dynamically adjusts treatments to protect the skin against local climate stressors. It goes beyond simple analysis by checking product ingredient compatibility and delivering humanized coaching through voice technology and WhatsApp integration.',
-      technologies: ['Nextjs', 'ElevenLabs', 'Gemini', 'Prompt Engineering','MongoDB', 'Supabase']
+  onModalKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') {
+      return;
     }
-  ];
+
+    const panel = event.currentTarget as HTMLElement;
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((element) => element.getClientRects().length > 0);
+
+    if (focusable.length === 0) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 }
